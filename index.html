@@ -312,4 +312,365 @@ Punctual, private, and stress-free luxury transportation across Discovery Bay, E
 <button type="submit" id="submitBtn" class="gold-btn" style="padding: 15px; font-size: 15px;">✓ Confirm & Send Booking</button>
 <button type="button" onclick="sendViaSMS()" class="outline-btn" style="cursor: pointer; text-align: center;">💬 Send Trip via SMS Now</button>
 </div>
-<div id="bookingStatus" style="display:none; margin-top: 16px; padding: 14px; border-radius: 10px; background: rgba(16,185,129,0.15); border: 1px solid #10b981; color: #6ee7b7; text-align: center; font-size: 14px;">
+<div
+  id="bookingStatus"
+  role="status"
+  aria-live="polite"
+  style="display:none; margin-top:16px; padding:14px; border-radius:10px; background:rgba(16,185,129,0.15); border:1px solid #10b981; color:#6ee7b7; text-align:center; font-size:14px;"
+></div>
+
+<button
+  type="button"
+  onclick="sendViaWhatsApp()"
+  style="width:100%; margin-top:12px; padding:15px; font-size:15px; font-weight:bold; border-radius:8px; border:none; background:#25D366; color:#fff; cursor:pointer;"
+>
+  💬 Send Booking Request via WhatsApp
+</button>
+
+<p style="margin-top:12px; color:#9ca3af; font-size:13px; text-align:center;">
+  Please send the prepared message in your chosen app.
+  Your booking is confirmed only after our team responds.
+</p>
+</form>
+</div>
+</section>
+
+<footer style="text-align:center; padding:30px 20px; border-top:1px solid rgba(255,255,255,0.1); color:#9ca3af; font-size:13px;">
+  <p>
+    <strong>Better Line Limo LLC</strong> |
+    CPUC License: TCP 42549-A
+  </p>
+
+  <p>
+    Discovery Bay &amp; San Francisco Bay Area |
+    24/7 Dispatch:
+    <a
+      href="tel:+15109530604"
+      style="color:#d4af37; text-decoration:none;"
+    >
+      (510) 953-0604
+    </a>
+  </p>
+</footer>
+
+<a
+  href="https://wa.me/15109530604"
+  target="_blank"
+  rel="noopener noreferrer"
+  aria-label="Contact Better Line Limo on WhatsApp"
+  style="position:fixed; bottom:22px; right:22px; background:#25D366; color:#fff; padding:14px 20px; border-radius:50px; font-weight:bold; font-size:14px; text-decoration:none; box-shadow:0 4px 15px rgba(0,0,0,0.4); z-index:9999;"
+>
+  💬 WhatsApp Us
+</a>
+
+<script>
+(function () {
+  "use strict";
+
+  var WHATSAPP_NUMBER = "15109530604";
+  var PHONE_NUMBER = "+15109530604";
+  var EMAIL_ADDRESS = "betterlinelimousine@gmail.com";
+
+  function getBookingForm() {
+    var box = document.getElementById("bookingStatus");
+    return box ? box.closest("form") : null;
+  }
+
+  function getField(id, fallbackSelector) {
+    var form = getBookingForm();
+    if (!form) return null;
+
+    return (
+      form.querySelector('[id="' + id + '"]') ||
+      (fallbackSelector ? form.querySelector(fallbackSelector) : null)
+    );
+  }
+
+  function readField(id, fallbackSelector, defaultValue) {
+    var field = getField(id, fallbackSelector);
+    var value = field ? String(field.value || "").trim() : "";
+    return value || defaultValue;
+  }
+
+  function showStatus(message, linkUrl, linkText) {
+    var box = document.getElementById("bookingStatus");
+    if (!box) return;
+
+    box.style.display = "block";
+    box.textContent = message;
+
+    if (linkUrl) {
+      var link = document.createElement("a");
+      link.href = linkUrl;
+      link.textContent = linkText || "Open again";
+      link.style.display = "block";
+      link.style.marginTop = "10px";
+      link.style.color = "#ffffff";
+      link.style.textDecoration = "underline";
+
+      if (linkUrl.indexOf("https://") === 0) {
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+      }
+
+      box.appendChild(link);
+    }
+  }
+
+  function validateBooking() {
+    var form = getBookingForm();
+
+    if (!form) {
+      window.alert("The booking form could not be found. Please call us.");
+      return false;
+    }
+
+    var requiredFields = [
+      ["b-name", 'input[name*="Name"], input[name*="name"]', "your name"],
+      ["b-phone", 'input[type="tel"]', "your phone number"],
+      ["b-vehicle", "select", "a vehicle"],
+      ["b-date", 'input[type="date"]', "a pickup date"],
+      ["b-time", 'input[type="time"]', "a pickup time"],
+      ["b-pickup", 'input[name="Pickup_Location"]', "a pickup location"],
+      ["b-dropoff", 'input[name="Dropoff_Location"]', "a drop-off location"]
+    ];
+
+    for (var i = 0; i < requiredFields.length; i++) {
+      var definition = requiredFields[i];
+      var field = getField(definition[0], definition[1]);
+
+      if (!field) {
+        showStatus(
+          "A required booking field is unavailable. Please call (510) 953-0604."
+        );
+        return false;
+      }
+
+      var isEmpty = !String(field.value || "").trim();
+
+      if (field.tagName === "SELECT") {
+        var selectedOption = field.options[field.selectedIndex];
+        isEmpty = isEmpty || !selectedOption || selectedOption.disabled;
+      }
+
+      if (isEmpty) {
+        showStatus("Please enter or select " + definition[2] + ".");
+        field.focus();
+        return false;
+      }
+    }
+
+    if (!form.reportValidity()) return false;
+
+    var dateField = getField("b-date", 'input[type="date"]');
+
+    if (dateField && /^\d{4}-\d{2}-\d{2}$/.test(dateField.value)) {
+      var todayInCalifornia = new Intl.DateTimeFormat("en-US", {
+        timeZone: "America/Los_Angeles",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit"
+      }).formatToParts(new Date());
+
+      var dateParts = {};
+
+      todayInCalifornia.forEach(function (part) {
+        dateParts[part.type] = part.value;
+      });
+
+      var today =
+        dateParts.year + "-" + dateParts.month + "-" + dateParts.day;
+
+      if (dateField.value < today) {
+        showStatus("Please select today or a future pickup date.");
+        dateField.focus();
+        return false;
+      }
+    }
+
+    return true;
+  }
+
+  function getTripDetails() {
+    return [
+      "NEW BOOKING REQUEST - BETTER LINE LIMO LLC",
+      "----------------------------------------",
+      "Client Name: " +
+        readField(
+          "b-name",
+          'input[name*="Name"], input[name*="name"]',
+          "Not provided"
+        ),
+      "Phone: " +
+        readField("b-phone", 'input[type="tel"]', "Not provided"),
+      "Email: " +
+        readField("b-email", 'input[type="email"]', "Not provided"),
+      "Vehicle: " +
+        readField("b-vehicle", "select", "Not selected"),
+      "Pickup Date: " +
+        readField("b-date", 'input[type="date"]', "Not specified"),
+      "Pickup Time: " +
+        readField("b-time", 'input[type="time"]', "Not specified"),
+      "Pickup: " +
+        readField(
+          "b-pickup",
+          'input[name="Pickup_Location"]',
+          "Not specified"
+        ),
+      "Drop-off: " +
+        readField(
+          "b-dropoff",
+          'input[name="Dropoff_Location"]',
+          "Not specified"
+        ),
+      "Flight #: " +
+        readField("b-flight", 'input[name="Flight_Number"]', "None"),
+      "Requested / Estimated Rate: " +
+        readField("b-quote", 'input[name="Estimated_Quote"]', "Requesting quote"),
+      "Notes: " +
+        readField("b-notes", 'textarea[name="Special_Notes"]', "None"),
+      "----------------------------------------",
+      "Please confirm availability and final pricing."
+    ].join("\n");
+  }
+
+  window.selectVehicle = function (vehicleName) {
+    var select = getField("b-vehicle", "select");
+    if (!select) return;
+
+    function normalize(value) {
+      return String(value || "").trim().replace(/\s+/g, " ").toLowerCase();
+    }
+
+    var requestedVehicle = normalize(vehicleName);
+    var matchIndex = -1;
+
+    if (requestedVehicle) {
+      for (var i = 0; i < select.options.length; i++) {
+        var option = select.options[i];
+
+        if (
+          !option.disabled &&
+          option.value &&
+          (
+            normalize(option.value) === requestedVehicle ||
+            normalize(option.text) === requestedVehicle
+          )
+        ) {
+          matchIndex = i;
+          break;
+        }
+      }
+    }
+
+    if (matchIndex !== -1) {
+      select.selectedIndex = matchIndex;
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+      showStatus("Vehicle selected: " + select.options[matchIndex].text);
+    } else {
+      select.value = "";
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+      showStatus("Please choose your preferred vehicle from the list.");
+    }
+
+    select.scrollIntoView({ behavior: "smooth", block: "center" });
+    select.focus({ preventScroll: true });
+  };
+
+  window.sendViaWhatsApp = function () {
+    if (!validateBooking()) return;
+
+    var url =
+      "https://wa.me/" +
+      WHATSAPP_NUMBER +
+      "?text=" +
+      encodeURIComponent(getTripDetails());
+
+    showStatus(
+      "Please tap Send in WhatsApp. If it does not open, use the link below. " +
+      "Your booking is not confirmed until our team responds.",
+      url,
+      "Open WhatsApp with my booking request"
+    );
+
+    window.open(url, "_blank", "noopener,noreferrer");
+  };
+
+  window.sendViaSMS = function () {
+    if (!validateBooking()) return;
+
+    var isIOS =
+      /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+      (
+        navigator.platform === "MacIntel" &&
+        navigator.maxTouchPoints > 1
+      );
+
+    var separator = isIOS ? "&" : "?";
+
+    var url =
+      "sms:" +
+      PHONE_NUMBER +
+      separator +
+      "body=" +
+      encodeURIComponent(getTripDetails());
+
+    showStatus(
+      "Please tap Send in your messaging app. " +
+      "Your booking is not confirmed until our team responds.",
+      url,
+      "Open my messaging app"
+    );
+
+    window.location.href = url;
+  };
+
+  function sendViaEmail(event) {
+    event.preventDefault();
+
+    if (!validateBooking()) return;
+
+    var url =
+      "mailto:" +
+      EMAIL_ADDRESS +
+      "?subject=" +
+      encodeURIComponent("Booking Request - Better Line Limo LLC") +
+      "&body=" +
+      encodeURIComponent(getTripDetails());
+
+    showStatus(
+      "Please send the prepared email to " +
+      EMAIL_ADDRESS +
+      ". If no email app opens, use WhatsApp or call (510) 953-0604. " +
+      "Your booking is not confirmed until our team responds.",
+      url,
+      "Open my email app"
+    );
+
+    window.location.href = url;
+  }
+
+  function initializeBookingForm() {
+    var form = getBookingForm();
+
+    if (!form || form.dataset.bookingHandlerAttached === "true") return;
+
+    form.dataset.bookingHandlerAttached = "true";
+    form.addEventListener("submit", sendViaEmail);
+
+    var submitButton = form.querySelector("#submitBtn");
+
+    if (submitButton) {
+      submitButton.textContent = "Send Booking Request via Email";
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initializeBookingForm);
+  } else {
+    initializeBookingForm();
+  }
+})();
+</script>
+</body>
+</html>
