@@ -80,9 +80,26 @@ header { position: sticky; top: 0; z-index: 50; background: rgba(9, 9, 11, 0.94)
 .nav-links a:hover { color: var(--gold); }
 @media (max-width: 768px) { .nav-links { display: none; } }
 
-.hero { position: relative; border-bottom: 1px solid var(--border); padding: 130px 0 60px; overflow: hidden; }
-.hero-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.28; z-index: 0; }
-.hero-overlay { position: absolute; inset: 0; background: linear-gradient(90deg, #09090b 35%, rgba(9,9,11,0.82) 100%); z-index: 1; }
+.hero { position: relative; border-bottom: 1px solid var(--border); padding: clamp(260px, 29vw, 490px) 0 60px; overflow: hidden; }
+.hero-gallery { position:absolute; inset:0 0 auto; height:clamp(430px, 48vw, 810px); overflow:hidden; pointer-events:none; }
+.hero-bg { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:50% 34%; opacity:0; }
+.hero-bg:first-child { opacity:1; }
+.hero-gallery::after { content:""; position:absolute; inset:0; background:linear-gradient(transparent 30%,rgba(9,9,11,.84) 61%,#09090b 98%); }
+@media (max-width: 700px) {
+  .hero { padding-top: 55vw; }
+  .hero-gallery { height: 73vw; }
+  .hero-bg { object-position: 60% center; }
+  .hero-gallery::after { background:linear-gradient(transparent 48%,rgba(9,9,11,.86) 78%,#09090b); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero-bg { animation: heroZoom 24s linear infinite; }
+  .hero-bg:nth-child(2) { animation: heroZoom 24s linear 8s infinite, heroMiddle 24s ease-in-out 8s infinite; }
+  .hero-bg:nth-child(3) { animation: heroZoom 24s linear 16s infinite, heroFade 24s ease-in-out 16s infinite; }
+}
+@keyframes heroZoom { 0% { transform:scale(1); } 46%,70% { transform:scale(1.11); } 85%,100% { transform:scale(1); } }
+@keyframes heroFade { 0%,42%,100% { opacity:0; } 8%,33.333% { opacity:1; } }
+@keyframes heroMiddle { 0%,51%,100% { opacity:0; } 8%,43% { opacity:1; } }
+
 .hero-grid { position: relative; z-index: 2; display: grid; grid-template-columns: 1.2fr 0.9fr; gap: 40px; align-items: center; }
 @media (max-width: 900px) { .hero-grid { grid-template-columns: 1fr; } }
 
@@ -171,8 +188,11 @@ navigator.serviceWorker.getRegistrations().then(regs => regs.forEach(r => r.unre
 </header>
 
 <section class="hero">
-<img src="assets/hero-1.jpg" alt="Better Line Limo Fleet" class="hero-bg" />
-<div class="hero-overlay"></div>
+<div class="hero-gallery" aria-hidden="true">
+  <img src="assets/hero-1.jpg" alt="" class="hero-bg" fetchpriority="high" />
+  <img src="assets/hero-2.jpg" alt="" class="hero-bg" />
+  <img src="assets/hero-3.jpg" alt="" class="hero-bg" />
+</div>
 <div class="container hero-grid">
 <div>
 <span class="pill">★ Bay Area Premier Chauffeur Service • TCP 42549-A</span>
